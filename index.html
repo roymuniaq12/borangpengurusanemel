@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Borang Pengurusan Emel KKM</title>
+    <style>
+        /* Base styles and reset */
+        body {
+            background-color: #e5e7eb;
+            font-family: Arial, sans-serif;
+            font-size: 13px;
+            color: #000;
+            margin: 0;
+            padding: 20px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        /* A4 Page Styling */
+        .a4-page {
+            background: #fff;
+            width: 210mm;
+            min-height: 297mm;
+            margin: 0 auto;
+            padding: 20px 30px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+            position: relative;
+        }
+
+        /* Print Specifics */
+        @media print {
+            @page {
+                size: A4;
+                margin: 10mm;
+            }
+            body {
+                background: none;
+                padding: 0;
+            }
+            .a4-page {
+                width: 100%;
+                margin: 0;
+                padding: 0;
+                box-shadow: none;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .input-line {
+                border-bottom: 1px solid #000 !important;
+            }
+        }
+
+        /* Typography & Utilities */
+        .text-center { text-align: center; }
+        .font-bold { font-weight: bold; }
+        .text-sm { font-size: 11px; }
+        .text-xs { font-size: 9px; }
+        
+        .flex { display: flex; }
+        .flex-1 { flex: 1; }
+        .items-center { align-items: center; }
+        .items-end { align-items: flex-end; }
+        .justify-between { justify-content: space-between; }
+        .justify-center { justify-content: center; }
+        
+        .mt-1 { margin-top: 4px; }
+        .mt-2 { margin-top: 8px; }
+        .mt-3 { margin-top: 12px; }
+        .mt-4 { margin-top: 16px; }
+        .mb-1 { margin-bottom: 4px; }
+        .mb-2 { margin-bottom: 8px; }
+        .ml-2 { margin-left: 8px; }
+        .mr-2 { margin-right: 8px; }
+        .w-full { width: 100%; }
+
+        /* Form Layout Elements */
+        .header-logo {
+            width: 80px;
+            display: block;
+            margin: 0 auto 5px auto;
+        }
+        
+        .header-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .main-border-box {
+            border: 1.5px solid #000;
+        }
+
+        .title-bar {
+            background-color: #d9d9d9;
+            border-bottom: 1.5px solid #000;
+            padding: 6px;
+            font-weight: bold;
+            font-size: 14px;
+            text-transform: uppercase;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        .section-padding {
+            padding: 5px 10px;
+        }
+
+        .horizontal-line {
+            border-top: 1.5px solid #000;
+            margin: 0;
+        }
+
+        /* Inputs & Labels */
+        .input-line {
+            border: none;
+            border-bottom: 1px solid #000;
+            background: transparent;
+            outline: none;
+            font-family: inherit;
+            font-size: inherit;
+            padding: 2px 5px;
+            transition: background 0.2s;
+        }
+        
+        .input-line:focus {
+            background-color: #fefce8;
+        }
+
+        .label-col { width: 180px; font-weight: normal; }
+        .colon-col { width: 15px; }
+
+        /* Tables */
+        table.custom-table {
+            border-collapse: collapse;
+            width: 100%;
+        }
+        table.custom-table th, table.custom-table td {
+            border: 1px solid #000;
+            padding: 4px 8px;
+            vertical-align: middle;
+        }
+
+        /* Section B Specific */
+        .checkbox-col { width: 30px; text-align: center; }
+        input[type="checkbox"] { width: 14px; height: 14px; cursor: pointer; }
+
+        /* Dotted Separators */
+        .dotted-divider {
+            display: flex;
+            align-items: center;
+            text-align: center;
+            margin: 10px 0;
+            font-weight: bold;
+            font-size: 11px;
+        }
+        .dotted-divider::before, .dotted-divider::after {
+            content: '';
+            flex: 1;
+            border-bottom: 1px dashed #000;
+        }
+        .dotted-divider span {
+            padding: 0 10px;
+        }
+
+        /* Warnings & Footnotes */
+        .peringatan-list {
+            padding-left: 15px;
+            margin: 5px 0;
+            text-align: justify;
+        }
+        .peringatan-list li {
+            margin-bottom: 3px;
+        }
+
+        /* Signature Area */
+        .signature-box {
+            display: inline-block;
+            width: 100%;
+            border-bottom: 1px solid #000;
+            min-height: 40px;
+            position: relative;
+            cursor: pointer;
+        }
+        .signature-box:hover {
+            background-color: #f3f4f6;
+        }
+        .signature-box img {
+            max-height: 50px;
+            display: none;
+            position: absolute;
+            bottom: 2px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        .sign-placeholder {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #6b7280;
+            font-style: italic;
+            font-size: 11px;
+            pointer-events: none;
+        }
+
+        /* Modal Styles */
+        #signatureModal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            width: 400px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        .signature-canvas-container {
+            border: 2px solid #ccc;
+            margin: 10px 0;
+            background: #fafafa;
+            cursor: crosshair;
+        }
+        canvas { display: block; }
+        
+        /* Floating Control Panel */
+        .controls {
+            position: fixed;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            width: 260px;
+            z-index: 100;
+            border: 1px solid #ddd;
+        }
+        .controls h3 { margin-top: 0; margin-bottom: 15px; font-size: 15px; border-bottom: 1px solid #eee; padding-bottom: 5px;}
+        .btn {
+            display: block; width: 100%; padding: 10px; margin-bottom: 10px;
+            color: white; border: none; border-radius: 5px; cursor: pointer;
+            font-weight: bold; text-align: center; transition: background 0.2s;
+        }
+        .btn-primary { background: #3b82f6; }
+        .btn-primary:hover { background: #2563eb; }
+        .btn-success { background: #10b981; }
+        .btn-success:hover { background: #059669; }
+        .btn-secondary { background: #6b7280; }
+        .btn-secondary:hover { background: #4b5563; }
+        .step-text { font-size: 11px; color: #666; margin-bottom: 15px; line-height: 1.3;}
+    </style>
+</head>
+<body>
+
+    <!-- Floating Action Panel for User/Admin -->
+    <div class="controls no-print">
+        <h3>Panel Tindakan</h3>
+        
+        <p class="step-text">1. Sila isikan semua maklumat yang diperlukan dalam borang di sebelah.</p>
+        
+        <p class="step-text">2. Setelah siap diisi, serahkan kepada Ketua Jabatan untuk Pengesahan.</p>
+        <button class="btn btn-primary" onclick="highlightSignature()">Serah ke Ketua Jabatan</button>
+        
+        <p class="step-text">3. Ketua Jabatan klik pada garisan tandatangan untuk sign secara digital.</p>
+        
+        <p class="step-text">4. Selepas disahkan, cetak atau simpan sebagai PDF.</p>
+        <button class="btn btn-success" onclick="window.print()">Cetak / Simpan PDF</button>
+    </div>
+
+    <!-- Main A4 Paper -->
+    <div class="a4-page" id="borangContainer">
+        
+        <!-- Header -->
+        <div class="text-center">
+            <img src="https://i.postimg.cc/FRJKG474/kementerian-kesihatan-malaysia-jata-negara-logo-png-seeklogo-410384.png" alt="Logo KKM" class="header-logo">
+            <div class="header-title">KEMENTERIAN KESIHATAN MALAYSIA</div>
+        </div>
+
+        <!-- Main Form Border -->
+        <div class="main-border-box">
+            
+            <!-- Title Bar -->
+            <div class="title-bar text-center">
+                BORANG PENGURUSAN EMEL ( INDIVIDU / KUMPULAN )
+            </div>
+
+            <!-- Section: Untuk Pemohon -->
+            <div class="section-padding flex justify-between items-end mt-1">
+                <div class="font-bold">Untuk Pemohon</div>
+                <div class="flex items-end">
+                    <span class="mr-2">Tarikh :</span>
+                    <input type="text" class="input-line" style="width: 150px;" id="tarikh_mohon" placeholder="HH/BB/TTTT">
+                </div>
+            </div>
+
+            <!-- Section A: Maklumat Pemohon -->
+            <div class="section-padding mb-2">
+                <div class="font-bold mb-2">A) Maklumat Pemohon</div>
+                
+                <div class="flex items-end mt-1">
+                    <div class="label-col">Nama Individu / Kumpulan*</div>
+                    <div class="colon-col">:</div>
+                    <div class="flex-1">
+                        <input type="text" class="input-line w-full" id="nama_pemohon">
+                        <div class="text-center text-xs" style="margin-top: 2px;">(Bagi permohonan kumpulan, sila lampirkan senarai nama dan alamat emel ahli kumpulan)</div>
+                    </div>
+                </div>
+
+                <div class="flex items-end mt-1">
+                    <div class="label-col">Pentadbir Kumpulan</div>
+                    <div class="colon-col">:</div>
+                    <div class="flex-1"><input type="text" class="input-line w-full" id="pentadbir_kumpulan"></div>
+                </div>
+
+                <div class="flex items-end mt-2">
+                    <div class="label-col">Nombor Kad Pengenalan*</div>
+                    <div class="colon-col">:</div>
+                    <div class="flex-1"><input type="text" class="input-line" style="width: 250px;" id="no_ic"></div>
+                </div>
+
+                <div class="flex items-end mt-2">
+                    <div class="label-col">Alamat Pejabat*</div>
+                    <div class="colon-col">:</div>
+                    <div class="flex-1"><input type="text" class="input-line w-full" id="alamat_pejabat" value="Pejabat Kesihatan Daerah Yan"></div>
+                </div>
+
+                <div class="flex items-end mt-2">
+                    <div class="label-col">Poskod</div>
+                    <div class="colon-col">:</div>
+                    <div class="flex-1"><input type="text" class="input-line w-full" id="poskod" value="08800"></div>
+                    <div class="label-col" style="width: 80px; padding-left: 20px;">Negeri</div>
+                    <div class="colon-col">:</div>
+                    <div class="flex-1"><input type="text" class="input-line w-full" id="negeri" value="Kedah"></div>
+                </div>
+
+                <div class="flex items-end mt-2">
+                    <div class="label-col">Bahagian*</div>
+                    <div class="colon-col">:</div>
+                    <div class="flex-1"><input type="text" class="input-line w-full" id="bahagian"></div>
+                    <div class="label-col" style="width: 120px; padding-left: 20px;">Cawangan / Unit</div>
+                    <div class="colon-col">:</div>
+                    <div class="flex-1"><input type="text" class="input-line w-full" id="cawangan"></div>
+                </div>
+
+                <div class="flex items-end mt-2">
+                    <div class="label-col">No. Tel. Pejabat/Tel. Bimbit*</div>
+                    <div class="colon-col">:</div>
+                    <div class="flex-1"><input type="text" class="input-line w-full" id="no_tel"></div>
+                    <div class="label-col" style="width: 80px; padding-left: 20px;">Jawatan*</div>
+                    <div class="colon-col">:</div>
+                    <div class="flex-1"><input type="text" class="input-line w-full" id="jawatan"></div>
+                </div>
+
+                <div class="flex items-end mt-2">
+                    <div class="label-col">
+                        Alamat emel alternatif*
+                        <div class="text-xs" style="margin-top: 2px;">(contoh : gmail,yahoo dan lain-lain)</div>
+                    </div>
+                    <div class="colon-col" style="align-self: flex-start; margin-top: 2px;">:</div>
+                    <div class="flex-1" style="align-self: flex-start;">
+                        <input type="text" class="input-line w-full" id="emel_alternatif">
+                    </div>
+                    <div class="label-col" style="width: 80px; padding-left: 20px; align-self: flex-start; margin-top: 2px;">Gred</div>
+                    <div class="colon-col" style="align-self: flex-start; margin-top: 2px;">:</div>
+                    <div class="flex-1" style="align-self: flex-start;">
+                        <input type="text" class="input-line w-full" id="gred">
+                    </div>
+                </div>
+
+                <div class="text-sm mt-3">
+                    Nota : Sila isikan maklumat yang bertanda ( * ) bagi melengkapkan proses pendaftaran.
+                </div>
+            </div>
+
+            <!-- Section B: Tindakan -->
+            <div class="section-padding">
+                <div class="font-bold mb-1">B) Sila tandakan &check; ruangan di bawah.</div>
+                
+                <table class="custom-table">
+                    <tr>
+                        <td class="checkbox-col"><input type="checkbox" id="cb_a"></td>
+                        <td>
+                            a. Permohonan Baru ( Nyatakan: <input type="text" class="input-line" style="width: calc(100% - 180px);"> )
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="checkbox-col"><input type="checkbox" id="cb_b"></td>
+                        <td>
+                            b. Pertukaran ( Sila pilih : &nbsp;&nbsp;
+                            <input type="checkbox" id="cb_carry"> Carry Mailbox &nbsp;&nbsp;&nbsp;
+                            <input type="checkbox" id="cb_tanpa"> Tanpa Mailbox (kosong) &nbsp;&nbsp;)
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="checkbox-col"><input type="checkbox" id="cb_c"></td>
+                        <td>
+                            c. Hapus ( Nyatakan Sebab <input type="text" class="input-line" style="width: calc(100% - 170px);"> )
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="checkbox-col"><input type="checkbox" id="cb_d"></td>
+                        <td>
+                            d. Set Semula Kata Laluan ( Nyatakan Sebab <input type="text" class="input-line" style="width: calc(100% - 220px);"> )
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="checkbox-col"><input type="checkbox" id="cb_e"></td>
+                        <td>
+                            e. Kemaskini Maklumat Akaun Emel dan lain-lain ( Nyatakan <input type="text" class="input-line" style="width: calc(100% - 290px);"> )
+                        </td>
+                    </tr>
+                </table>
+
+                <div class="font-bold mt-2 text-sm mb-1">Sila isikan ruangan di bawah jika memilih item b atau d di atas:</div>
+                <table class="custom-table" style="margin-bottom: 5px;">
+                    <tr>
+                        <td style="width: 50%;">Emel lama : <input type="text" class="input-line" style="width: calc(100% - 80px);"></td>
+                        <td style="width: 50%;">Lokasi Pejabat lama : <input type="text" class="input-line" style="width: calc(100% - 130px);"></td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- Divider -->
+            <hr class="horizontal-line">
+
+            <!-- Section Pengesahan Ketua Jabatan -->
+            <div class="section-padding pb-3" id="pengesahanSection" style="transition: background-color 0.5s;">
+                <div class="font-bold mb-3">Pengesahan Ketua Jabatan :</div>
+                
+                <div class="flex items-end mb-3">
+                    <div style="width: 100px;">Tandatangan</div>
+                    <div class="colon-col">:</div>
+                    <div class="flex-1" style="padding-right: 20px;">
+                        <!-- Interactive Digital Signature Box -->
+                        <div class="signature-box" onclick="openSignatureModal()">
+                            <span class="sign-placeholder" id="signaturePlaceholder">[Klik untuk Tandatangan Digital]</span>
+                            <img id="signatureImage" src="" alt="Tandatangan">
+                        </div>
+                    </div>
+                    
+                    <div style="width: 50px;">Nama</div>
+                    <div class="colon-col">:</div>
+                    <div class="flex-1">
+                        <input type="text" class="input-line w-full" id="kj_nama">
+                    </div>
+                </div>
+
+                <div class="flex items-end mb-2">
+                    <div style="width: 100px;">Tarikh</div>
+                    <div class="colon-col">:</div>
+                    <div class="flex-1" style="padding-right: 20px;">
+                        <input type="text" class="input-line w-full" id="kj_tarikh">
+                    </div>
+                    
+                    <div style="width: 85px;">Cop Jawatan</div>
+                    <div class="colon-col">:</div>
+                    <div class="flex-1">
+                        <input type="text" class="input-line w-full" id="kj_cop">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dotted Divider - Pentadbir -->
+            <div class="dotted-divider">
+                <span>Untuk diisi oleh Pentadbir Emel Agensi</span>
+            </div>
+
+            <!-- Section Pentadbir -->
+            <div class="section-padding">
+                <div class="flex items-end mb-2">
+                    <div style="width: 120px;">Nama pegawai</div>
+                    <div class="colon-col">:</div>
+                    <div class="flex-1" style="padding-right: 20px;">
+                        <input type="text" class="input-line w-full" disabled>
+                    </div>
+                    
+                    <div style="width: 100px;">Tarikh Selesai</div>
+                    <div class="colon-col">:</div>
+                    <div class="flex-1">
+                        <input type="text" class="input-line w-full" disabled>
+                    </div>
+                </div>
+
+                <div class="flex items-end mb-3">
+                    <div style="width: 120px;">Tarikh Terima</div>
+                    <div class="colon-col">:</div>
+                    <div style="width: 250px;">
+                        <input type="text" class="input-line w-full" disabled>
+                    </div>
+                </div>
+
+                <table class="custom-table" style="margin-bottom: 5px;">
+                    <tr>
+                        <td style="width: 50%; color: #555;">Emel Lama :</td>
+                        <td style="width: 50%; color: #555;">Emel baru :</td>
+                    </tr>
+                    <tr>
+                        <td style="color: #555;">Lokasi Pejabat lama :</td>
+                        <td style="color: #555;">Lokasi Pejabat baru :</td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- Dotted Divider - Salinan -->
+            <div class="dotted-divider">
+                <span>Potong di sini - Salinan kepada pengguna</span>
+            </div>
+
+            <!-- Section Salinan -->
+            <div class="section-padding mb-2">
+                <table class="custom-table">
+                    <tr>
+                        <td style="width: 50%;">Nama &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: <input type="text" class="input-line" style="width: calc(100% - 130px);"></td>
+                        <td style="width: 50%;">No. Tel &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: <input type="text" class="input-line" style="width: calc(100% - 80px);"></td>
+                    </tr>
+                    <tr>
+                        <td>Bahagian/Cawangan : <input type="text" class="input-line" style="width: calc(100% - 130px);"></td>
+                        <td>Alamat &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: <input type="text" class="input-line" style="width: calc(100% - 80px);"></td>
+                    </tr>
+                    <tr>
+                        <td>Emel &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;: <input type="text" class="input-line" style="width: calc(100% - 130px);"></td>
+                        <td>Kata Laluan : <input type="text" class="input-line" style="width: calc(100% - 80px);"></td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- Divider for Peringatan -->
+            <hr class="horizontal-line">
+
+            <!-- Peringatan -->
+            <div class="section-padding text-xs">
+                <div class="font-bold">Peringatan :</div>
+                <ol class="peringatan-list">
+                    <li>Emel yang disediakan hendaklah digunakan untuk <strong>tujuan rasmi</strong> sahaja.</li>
+                    <li>Setiap pengguna dikehendaki <strong>menukarkan kata laluan sementara yang diberikan kepada yang lebih selamat</strong> dengan mengikuti kriteria yang ditetapkan di dalam Dasar Keselamatan ICT Kementerian Kesihatan Malaysia.</li>
+                    <li>Setiap pengguna <strong>dilarang daripada menggunakan emel KKM untuk tujuan lain</strong> seperti menyedia dan menghantar maklumat berulang-ulang berupa gangguan, menyedia, memuat naik, memuat turun dan menyimpan maklumat yang mengandungi unsur-unsur lucah atau sebarang pernyataan fitnah atau hasutan yang boleh memburuk dan menjatuhkan imej Kerajaan serta menggunakan emel untuk tujuan komersial, politik, perjudian dsb.</li>
+                    <li>Pelaksanaan adalah tertakluk kepada kepatuhan Tatacara Penggunaan Dan Keselamatan ICT Kementerian Kesihatan Malaysia (Surat Pekeliling Am Ketua Setiausaha Kementerian Kesihatan - Tatacara Penggunaan dan Keselamatan ICT Kementerian Kesihatan Malaysia Versi 3.0 - Bil. 7/2011) dan Dasar Keselamatan ICT KKM (Surat Pekeliling Am Ketua Setiausaha Kementerian Kesihatan - Dasar Keselamatan ICT Kementerian Kesihatan Malaysia Versi 5.0). Maklumat boleh dimuat turun dari portal KKM.</li>
+                    <li>Tindakan tegas akan diambil akibat kegagalan mematuhi perkara di atas melalui peruntukan undang-undang sedia ada atau tindakan tatatertib di bawah Peraturan-Peraturan Pegawai Awam (Kelakuan dan Tatatertib) 1993.</li>
+                </ol>
+            </div>
+
+        </div> <!-- End Main Border -->
+    </div>
+
+    <!-- Signature Modal -->
+    <div id="signatureModal" class="no-print">
+        <div class="modal-content">
+            <h3 style="margin-top: 0;">Tandatangan Digital Ketua Jabatan</h3>
+            <p class="text-sm" style="color: #666;">Sila turunkan tandatangan anda di dalam kotak di bawah menggunakan tetikus atau skrin sentuh.</p>
+            
+            <div class="signature-canvas-container">
+                <canvas id="sigCanvas" width="350" height="150"></canvas>
+            </div>
+            
+            <div class="flex justify-between mt-3">
+                <button class="btn btn-secondary" style="width: 30%; margin-bottom: 0;" onclick="clearSignature()">Padam</button>
+                <button class="btn btn-primary" style="width: 30%; margin-bottom: 0;" onclick="closeSignatureModal()">Batal</button>
+                <button class="btn btn-success" style="width: 35%; margin-bottom: 0;" onclick="saveSignature()">Simpan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        // Highlighting logic for "Serah ke Ketua Jabatan"
+        function highlightSignature() {
+            const section = document.getElementById('pengesahanSection');
+            section.style.backgroundColor = '#fef08a'; // Yellow highlight
+            setTimeout(() => {
+                section.style.backgroundColor = 'transparent';
+            }, 3000); // Fade out after 3s
+            
+            // Auto scroll to the signature area
+            section.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        // Digital Signature Canvas Logic
+        const modal = document.getElementById('signatureModal');
+        const canvas = document.getElementById('sigCanvas');
+        const ctx = canvas.getContext('2d');
+        let isDrawing = false;
+
+        // Open/Close Modal
+        function openSignatureModal() {
+            modal.style.display = 'flex';
+            resizeCanvas();
+        }
+
+        function closeSignatureModal() {
+            modal.style.display = 'none';
+        }
+
+        function clearSignature() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function saveSignature() {
+            // Check if canvas is completely blank (optional check can be added)
+            const dataURL = canvas.toDataURL();
+            const sigImage = document.getElementById('signatureImage');
+            const placeholder = document.getElementById('signaturePlaceholder');
+            
+            sigImage.src = dataURL;
+            sigImage.style.display = 'block';
+            placeholder.style.display = 'none';
+            
+            closeSignatureModal();
+        }
+
+        // Handle Canvas Drawing
+        function startPosition(e) {
+            isDrawing = true;
+            draw(e);
+        }
+
+        function endPosition() {
+            isDrawing = false;
+            ctx.beginPath();
+        }
+
+        function draw(e) {
+            if (!isDrawing) return;
+            
+            e.preventDefault(); // Prevent scrolling on touch devices
+            
+            ctx.lineWidth = 2.5;
+            ctx.lineCap = 'round';
+            ctx.strokeStyle = '#000080'; // Dark blue pen color
+            
+            // Get coordinates based on event type (mouse vs touch)
+            const rect = canvas.getBoundingClientRect();
+            let clientX, clientY;
+            
+            if (e.type.includes('touch')) {
+                clientX = e.touches[0].clientX;
+                clientY = e.touches[0].clientY;
+            } else {
+                clientX = e.clientX;
+                clientY = e.clientY;
+            }
+            
+            ctx.lineTo(clientX - rect.left, clientY - rect.top);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(clientX - rect.left, clientY - rect.top);
+        }
+
+        // Event Listeners for Canvas
+        canvas.addEventListener('mousedown', startPosition);
+        canvas.addEventListener('mouseup', endPosition);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('mouseout', endPosition);
+
+        canvas.addEventListener('touchstart', startPosition, {passive: false});
+        canvas.addEventListener('touchend', endPosition);
+        canvas.addEventListener('touchmove', draw, {passive: false});
+
+        // Ensure canvas coordinates are mapped correctly
+        function resizeCanvas() {
+            // Internal resolution matches CSS display size to avoid stretching
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+        }
+    </script>
+</body>
+</html>
